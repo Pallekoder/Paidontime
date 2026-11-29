@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late Payment Interest Calculator (UK &amp; EU) – Free for Freelancers | PaidOnTime</title>
+<meta name="description" content="Free calculator: how much late-payment interest and compensation can you add to an overdue B2B invoice? UK statutory interest (8% + base rate, £40/£70/£100) and the EU Late Payment Directive (8% + ECB rate, €40).">
+<link rel="canonical" href="https://pallekoder.github.io/Paidontime/late-payment-interest-calculator.html">
+<style>
+:root{--ink:#14161a;--muted:#5b6170;--line:#e6e3dc;--bg:#faf8f4;--accent:#0f7b5f}
+*{box-sizing:border-box}body{margin:0;font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:17px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{padding:18px 0;font-weight:800}nav a{color:var(--ink);text-decoration:none}nav span{color:var(--accent)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.03em;margin:10px 0 12px}
+.lead{color:var(--muted);margin:0 0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:22px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,select{width:100%;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.res{background:#eef6f2;border-radius:14px;padding:18px;margin-top:18px}
+.res .big{font-size:38px;font-weight:800;letter-spacing:-.03em}
+.res table{width:100%;font-size:15px;margin-top:8px}.res td:last-child{text-align:right;font-weight:700}
+.cta{display:block;text-align:center;background:var(--accent);color:#fff;font-weight:700;padding:15px;border-radius:12px;text-decoration:none;margin-top:16px}
+h2{font-size:26px;letter-spacing:-.02em;margin:34px 0 10px}
+.note{font-size:13px;color:var(--muted)}
+code{background:#f1efe9;padding:2px 6px;border-radius:6px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="./?ref=calculator">Paid<span>On</span>Time</a></nav>
+<h1>Late payment interest calculator</h1>
+<p class="lead">A client hasn't paid your invoice? Find out how much interest and fixed compensation you can legally add to an overdue <b>business-to-business</b> invoice in the UK or the EU.</p>
+
+<div class="card">
+  <label for="law">Which rules apply?</label>
+  <select id="law">
+    <option value="uk">UK: Late Payment of Commercial Debts Act</option>
+    <option value="eu">EU: Late Payment Directive (2011/7/EU)</option>
+  </select>
+  <div class="two">
+    <div><label for="amt">Invoice amount</label><input id="amt" type="number" inputmode="decimal" value="2400" min="0"></div>
+    <div><label for="due">Due date</label><input id="due" type="date"></div>
+  </div>
+  <div class="two">
+    <div><label for="paid">Paid on (or today)</label><input id="paid" type="date"></div>
+    <div><label for="ref">Reference rate (%)</label><input id="ref" type="number" step="0.01" inputmode="decimal"><div class="hint" id="refHint"></div></div>
+  </div>
+  <div class="res" id="res"></div>
+  <a class="cta" id="cta" href="./?ref=calculator">Get the emails that make clients pay →</a>
+</div>
+
+<h2>How the calculation works</h2>
+<p><b>UK:</b> statutory interest is 8 percentage points above the Bank of England reference rate, charged per day: <code>amount × rate ÷ 365 × days late</code>. You can also add a fixed sum for each invoice: £40 for debts under £1,000, £70 for £1,000–£9,999.99 and £100 for £10,000 or more. The reference rate is fixed for six months at a time: the base rate on 30 June applies from July to December, and the rate on 31 December applies from January to June.</p>
+<p><b>EU:</b> the Late Payment Directive sets a minimum of 8 percentage points above the European Central Bank's main refinancing rate, plus a fixed minimum of €40 per invoice for recovery costs. The ECB rate on the first day of each half-year applies for that half-year. Some countries set higher rates (Germany, for example, uses 9 points above its base rate), so check your country's figure.</p>
+<p class="note">This calculator gives a general estimate and isn't legal advice. These rules apply to business-to-business invoices, not consumers. Always check the current reference rate and your country's rules before claiming.</p>
+
+<h2>What to send the client</h2>
+<p>Interest only helps if you claim it clearly. Name the law, state the daily rate and add the fixed sum as its own line on the invoice. The <a href="./?ref=calculator-text">Get-Paid Kit</a> includes a ready-to-send "formal notice" email with these lines already written, plus 11 earlier emails, so most clients pay before you ever need it.</p>
+</div>
+
+<script>
+var RATES={uk:{v:3.75,cur:'£',hint:'BoE base rate on 30 Jun 2026 (applies Jul–Dec 2026)'},eu:{v:2.15,cur:'€',hint:'ECB refi rate on 1 Jul 2026 (applies Jul–Dec 2026)'}};
+var $=function(i){return document.getElementById(i)};
+function iso(d){return d.toISOString().slice(0,10)}
+var t=new Date();$('paid').value=iso(t);var d=new Date(t);d.setDate(d.getDate()-30);$('due').value=iso(d);
+function setLaw(){var r=RATES[$('law').value];$('ref').value=r.v;$('refHint').textContent=r.hint;calc()}
+function calc(){
+  var law=$('law').value,r=RATES[law],amt=parseFloat($('amt').value)||0,ref=parseFloat($('ref').value)||0;
+  var days=Math.max(0,Math.round((new Date($('paid').value)-new Date($('due').value))/864e5));
+  var rate=ref+8,interest=amt*rate/100/365*days;
+  var fixed=law==='uk'?(amt<1000?40:amt<10000?70:100):40;
+  var f=function(n){return r.cur+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var res=$('res');res.textContent='';
+  var big=document.createElement('div');big.className='big';big.textContent=days?f(interest+fixed)+' extra':'Not overdue yet';res.appendChild(big);
+  if(days){var tb=document.createElement('table');[['Days overdue',days],['Interest rate ('+ref+'% + 8%)',rate.toFixed(2)+'% a year'],['Interest per day',f(amt*rate/100/365)],['Interest so far',f(interest)],['Fixed compensation',f(fixed)],['Total now owed',f(amt+interest+fixed)]].forEach(function(row){var tr=document.createElement('tr');row.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});tb.appendChild(tr)});res.appendChild(tb)}
+}
+['law'].forEach(function(i){$(i).addEventListener('change',setLaw)});
+['amt','due','paid','ref'].forEach(function(i){$(i).addEventListener('input',calc)});
+setLaw();
+try{if(!sessionStorage.getItem('seenCalc')){sessionStorage.setItem('seenCalc','1');fetch('https://abacus.jasoncameron.dev/hit/paidontime-pk26/visits-calculator').catch(function(){})}}catch(e){}
+</script>
+</body>
+</html>

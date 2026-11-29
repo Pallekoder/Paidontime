@@ -4,7 +4,7 @@
 <p style="color:#777;font-size:13px">Go: ≥300 visits, ≥4% buy-click rate, ≥15 emails · Iterate: 1.5–4% · Kill: &lt;1.5%</p>
 <script>
 var NS='paidontime-pk26';
-var refs=['direct','reddit-freelance','ih','devto','medium','linkedin','x','threads','bluesky','fb'];
+var refs=['direct','calculator','calculator-text','pinterest','reddit-freelance','ih','devto','medium','linkedin','x','threads','bluesky','fb'];
 var keys=['visits','buy-essentials-19','buy-complete-39','email'];refs.forEach(function(r){keys.push('visits-'+r,'buy-'+r)});
 function get(k){return fetch('https://abacus.jasoncameron.dev/get/'+NS+'/'+k).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return 0})}
 Promise.all(keys.map(get)).then(function(v){var m={};keys.forEach(function(k,i){m[k]=v[i]});
