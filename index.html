@@ -199,7 +199,7 @@ footer a{color:var(--muted)}
 <script>
 /* ===== CONFIG ===== */
 var COUNTER_NS = 'paidontime-pk26';            // public no-signup counter (abacus.jasoncameron.dev)
-var EMAIL_ENDPOINT = '';                        // e.g. https://formspree.io/f/XXXX  or  https://formsubmit.co/ajax/you@example.com
+var EMAIL_ENDPOINT = 'https://formsubmit.co/ajax/nordicentertainment@outlook.com';                        // e.g. https://formspree.io/f/XXXX  or  https://formsubmit.co/ajax/you@example.com
 (function(){
   var params = new URLSearchParams(location.search);
   var ref = (params.get('ref') || params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
@@ -229,7 +229,7 @@ var EMAIL_ENDPOINT = '';                        // e.g. https://formspree.io/f/X
   document.getElementById('wl').addEventListener('submit', function(e){
     e.preventDefault();
     var fd = new FormData(e.target), data = {};
-    fd.forEach(function(v,k){ if(k!=='bot-field' && k!=='form-name') data[k] = v; });
+    fd.forEach(function(v,k){ if(k!=='bot-field' && k!=='form-name') data[k] = v; }); data._subject='New Paid On Time signup ('+(data.tier||'')+')'; data._template='table';
     hit('email'); hit('email-' + ref);
     var done = function(){ document.getElementById('formView').style.display='none'; document.getElementById('okView').style.display='block'; };
     if(!EMAIL_ENDPOINT){ done(); return; }
