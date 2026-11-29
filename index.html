@@ -5,15 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paid On Time — The Get-Paid Kit for Freelancers</title>
 <meta name="description" content="Copy-paste chase emails, contract clauses and an invoice tracker that get freelancers paid on time — by clients in any country.">
-<!--
-  ===== SETUP (2 minutes) =====
-  1. Hosting: drag this folder onto https://app.netlify.com/drop (free).
-     In Netlify: Site configuration → Forms → enable form detection, then redeploy.
-     Buy clicks + emails then appear under Forms ("buy-click" and "waitlist").
-  2. Visitor counts: create a free account at https://www.goatcounter.com,
-     then replace YOURCODE below with your GoatCounter code.
-  3. Tag every link you post with ?ref=channel  e.g.  yoursite.netlify.app/?ref=reddit-freelance
--->
 
 <style>
 :root{--ink:#14161a;--muted:#5b6170;--line:#e6e3dc;--bg:#faf8f4;--card:#fff;--accent:#0f7b5f;--accent-ink:#fff;--warn:#c2410c;--soft:#eef6f2}
@@ -81,10 +72,6 @@ footer a{color:var(--muted)}
 </head>
 <body>
 
-<!-- Netlify form definitions (detected at deploy time) -->
-<form name="buy-click" data-netlify="true" netlify-honeypot="bot-field" hidden>
-  <input name="tier"><input name="ref"><input name="bot-field">
-</form>
 
 <div class="wrap">
   <nav>
@@ -195,7 +182,7 @@ footer a{color:var(--muted)}
     <div id="formView">
       <h3 id="mt">You're early 🎉</h3>
       <p>We're putting the final touches on the kit and <b>aren't taking payments yet</b>. Leave your email and you'll get it on launch day at <b>40% off</b>. You won't be charged anything now.</p>
-      <form name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="wl">
+      <form name="waitlist" method="POST" id="wl">
         <input type="hidden" name="form-name" value="waitlist">
         <input type="hidden" name="tier" id="wlTier">
         <input type="hidden" name="ref" id="wlRef">
@@ -210,17 +197,19 @@ footer a{color:var(--muted)}
 </div>
 
 <script>
+/* ===== CONFIG ===== */
+var COUNTER_NS = 'paidontime-pk26';            // public no-signup counter (abacus.jasoncameron.dev)
+var EMAIL_ENDPOINT = '';                        // e.g. https://formspree.io/f/XXXX  or  https://formsubmit.co/ajax/you@example.com
 (function(){
   var params = new URLSearchParams(location.search);
-  var ref = params.get('ref') || params.get('utm_source') || (document.referrer ? new URL(document.referrer).hostname : 'direct');
-  try{ if(params.get('ref')) sessionStorage.setItem('ref', ref); ref = sessionStorage.getItem('ref') || ref; }catch(e){}
+  var ref = (params.get('ref') || params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
+  try{ if(ref) sessionStorage.setItem('ref', ref); ref = sessionStorage.getItem('ref') || ref || 'direct'; }catch(e){ ref = ref || 'direct'; }
 
-  function post(data){
-    return fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(data).toString()});
+  function hit(key){
+    try{ fetch('https://abacus.jasoncameron.dev/hit/' + COUNTER_NS + '/' + key, {mode:'cors'}).catch(function(){}); }catch(e){}
   }
-  function gc(path, title){
-    try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:path, title:title, event:true}); }catch(e){}
-  }
+  var seen=false; try{ seen = sessionStorage.getItem('seen'); sessionStorage.setItem('seen','1'); }catch(e){}
+  if(!seen){ hit('visits'); hit('visits-' + ref); }
 
   var modal = document.getElementById('modal');
   document.querySelectorAll('.buy').forEach(function(b){
@@ -228,8 +217,7 @@ footer a{color:var(--muted)}
       var tier = b.getAttribute('data-tier');
       document.getElementById('wlTier').value = tier;
       document.getElementById('wlRef').value = ref;
-      post({'form-name':'buy-click', tier:tier, ref:ref}).catch(function(){});
-      gc('buy-click-' + tier, 'Buy click: ' + tier);
+      hit('buy-' + tier); hit('buy-' + ref);
       modal.classList.add('open');
     });
   });
@@ -241,12 +229,11 @@ footer a{color:var(--muted)}
   document.getElementById('wl').addEventListener('submit', function(e){
     e.preventDefault();
     var fd = new FormData(e.target), data = {};
-    fd.forEach(function(v,k){ data[k] = v; });
-    gc('waitlist-signup', 'Waitlist signup');
-    post(data).finally(function(){
-      document.getElementById('formView').style.display = 'none';
-      document.getElementById('okView').style.display = 'block';
-    });
+    fd.forEach(function(v,k){ if(k!=='bot-field' && k!=='form-name') data[k] = v; });
+    hit('email'); hit('email-' + ref);
+    var done = function(){ document.getElementById('formView').style.display='none'; document.getElementById('okView').style.display='block'; };
+    if(!EMAIL_ENDPOINT){ done(); return; }
+    fetch(EMAIL_ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(data)}).catch(function(){}).finally(done);
   });
 })();
 </script>

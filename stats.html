@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stats</title>
+<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:24px auto;padding:0 16px;color:#14161a}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #eee}td:last-child{text-align:right;font-weight:700}.big{font-size:28px;font-weight:800}.v{padding:12px;border-radius:10px;margin:12px 0;background:#f3f3f0}</style></head>
+<body><h2>Paid On Time — smoke test</h2><div id="sum" class="v">Loading…</div><table id="t"></table>
+<p style="color:#777;font-size:13px">Go: ≥300 visits, ≥4% buy-click rate, ≥15 emails · Iterate: 1.5–4% · Kill: &lt;1.5%</p>
+<script>
+var NS='paidontime-pk26';
+var refs=['direct','reddit-freelance','ih','devto','medium','linkedin','x','threads','bluesky','fb'];
+var keys=['visits','buy-essentials-19','buy-complete-39','email'];refs.forEach(function(r){keys.push('visits-'+r,'buy-'+r)});
+function get(k){return fetch('https://abacus.jasoncameron.dev/get/'+NS+'/'+k).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return j.value||0}).catch(function(){return 0})}
+Promise.all(keys.map(get)).then(function(v){var m={};keys.forEach(function(k,i){m[k]=v[i]});
+var clicks=m['buy-essentials-19']+m['buy-complete-39'],rate=m.visits?(100*clicks/m.visits):0;
+var verdict=m.visits<300?'Collecting data':(rate>=4&&m.email>=15?'✅ GO':(rate>=1.5?'🔁 ITERATE':'❌ KILL'));
+document.getElementById('sum').innerHTML='<div class="big">'+rate.toFixed(1)+'% buy-click rate</div>'+m.visits+' visits · '+clicks+' buy clicks · '+m.email+' emails<br><b>'+verdict+'</b>';
+var rows=[['Buy €19',m['buy-essentials-19']],['Buy €39',m['buy-complete-39']]];refs.forEach(function(r){if(m['visits-'+r])rows.push([r+' (visits / buys)',m['visits-'+r]+' / '+m['buy-'+r]])});
+var t=document.getElementById('t');rows.forEach(function(r){var tr=document.createElement('tr');r.forEach(function(c){var td=document.createElement('td');td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});});
+</script></body></html>
